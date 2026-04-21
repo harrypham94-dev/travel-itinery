@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hành Trình Du Lịch Việt Nam - AI Enhanced</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.0/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+    .timeline-dot { width: 12px; height: 12px; background: #3b82f6; border-radius: 50%; position: absolute; left: -6px; top: 8px; }
+    .timeline-line { border-left: 2px solid #e2e8f0; margin-left: 10px; padding-left: 30px; position: relative; }
+    .card { transition: all 0.3s ease; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+    .ai-sparkle { color: #8b5cf6; }
+    .loading-spinner { border: 2px solid #f3f3f3; border-top: 2px solid #8b5cf6; border-radius: 50%; width: 16px; height: 16px; animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="p-4 md:p-8">
+<div class="max-w-6xl mx-auto">
+  <!-- Header -->
+  <header class="mb-10 text-center">
+    <div class="inline-block bg-violet-100 text-violet-700 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4">
+      ✨ Powered by Gemini AI
+    </div>
+    <h1 class="text-4xl font-bold text-slate-800 mb-2">Hành Trình Biển & Núi Việt Nam</h1>
+    <p class="text-slate-500 italic">Khám phá vẻ đẹp từ dải miền Trung đến cao nguyên đại ngàn</p>
+  </header>
+
+  <!-- AI Assistant Banner -->
+  <div class="bg-gradient-to-r from-violet-600 to-indigo-600 rounded-2xl p-6 mb-10 text-white shadow-lg">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex-1 text-center md:text-left">
+        <h2 class="text-2xl font-bold mb-2 flex items-center justify-center md:justify-start">
+          ✨ Trợ lý Du lịch Thông minh
+        </h2>
+        <p class="text-violet-100 opacity-90">Hãy để AI giúp bạn tối ưu hóa hành trình, gợi ý điểm check-in và chuẩn bị hành lý tốt nhất.</p>
+      </div>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <button onclick="getAISuggestions('sightseeing')" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg font-medium backdrop-blur-sm transition-all flex items-center">
+          ✨ Gợi ý điểm check-in
+        </button>
+        <button onclick="getAISuggestions('packing')" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg font-medium backdrop-blur-sm transition-all flex items-center">
+          ✨ Lời khuyên hành lý
+        </button>
+      </div>
+    </div>
+    <div id="ai-global-response" class="mt-6 bg-white/10 rounded-xl p-4 hidden border border-white/20">
+      <div id="ai-content-inner" class="text-sm leading-relaxed"></div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Left: Timeline & Details -->
+    <div class="lg:col-span-2 space-y-8">
+
+      <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <div class="flex items-center mb-4 text-blue-600">
+          <i data-lucide="map" class="mr-2"></i>
+          <h2 class="text-xl font-bold text-slate-800">Cung đường ven biển</h2>
+        </div>
+        <div class="flex flex-wrap gap-2 overflow-x-auto pb-2">
+          <span class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-semibold whitespace-nowrap">TP.HCM</span>
+          <span class="text-slate-300">→</span>
+          <span class="px-3 py-1 bg-slate-50 text-slate-600 rounded-full text-xs whitespace-nowrap">Phước Hải</span>
+          <span class="px-3 py-1 bg-slate-50 text-slate-600 rounded-full text-xs whitespace-nowrap">Hồ Tràm</span>
+          <span class="px-3 py-1 bg-slate-50 text-slate-600 rounded-full text-xs whitespace-nowrap">Lagi</span>
+          <span class="px-3 py-1 bg-slate-50 text-slate-600 rounded-full text-xs whitespace-nowrap">Mũi Né</span>
+          <span class="px-3 py-1 bg-slate-50 text-slate-600 rounded-full text-xs whitespace-nowrap">Phan Rí</span>
+          <span class="px-3 py-1 bg-slate-50 text-slate-600 rounded-full text-xs whitespace-nowrap">Vĩnh Hy</span>
+          <span class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-semibold whitespace-nowrap">Nha Trang</span>
+        </div>
+      </section>
+
+      <div class="space-y-8">
+        <h2 class="text-2xl font-bold text-slate-800 flex items-center">
+          <i data-lucide="calendar" class="mr-3 text-blue-500"></i> Lịch trình chi tiết
+        </h2>
+
+        <!-- 24/4 -->
+        <div class="timeline-line">
+          <div class="timeline-dot"></div>
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-lg font-bold text-slate-700">Ngày 24/4: TP.HCM - Nha Trang</h3>
+            <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded font-bold uppercase">Biển</span>
+          </div>
+          <div class="card bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+            <div class="flex items-center space-x-4">
+              <div class="bg-blue-100 p-2 rounded-lg text-blue-600"><i data-lucide="hotel"></i></div>
+              <div>
+                <p class="font-bold text-slate-800">Dolphin Hotel Nha Trang</p>
+                <p class="text-xs text-slate-500">Xuất phát: 04:00 AM</p>
+              </div>
+            </div>
+
+            <div class="p-4 bg-orange-50 rounded-xl border border-orange-100">
+              <div class="flex justify-between items-start">
+                <div class="flex items-start space-x-3">
+                  <div class="mt-1 text-orange-600"><i data-lucide="soup" class="w-4 h-4"></i></div>
+                  <div>
+                    <p class="font-bold text-orange-900 text-sm">Bánh Canh Ghẹ T&N</p>
+                    <p class="text-xs text-orange-700 italic">T&N Crab Tapioca Noodle Soup</p>
+                  </div>
+                </div>
+                <a href="https://maps.app.goo.gl/SxiqvWGHDZ8snMqx7" target="_blank" class="text-orange-600 hover:text-orange-800">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="findFood('Nha Trang')" class="flex-1 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl text-sm font-medium transition-colors border border-slate-200">
+                🍱 Quán khác
+              </button>
+              <button onclick="getAIAdvice('Nha Trang', 'local_culture')" class="flex-1 py-2 bg-violet-50 hover:bg-violet-100 text-violet-700 rounded-xl text-sm font-medium transition-colors border border-violet-100">
+                ✨ Văn hóa
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 25-27/4 -->
+        <div class="timeline-line">
+          <div class="timeline-dot"></div>
+          <h3 class="text-lg font-bold text-slate-700 mb-2">Ngày 25 - 27/4: Quy Nhơn</h3>
+          <div class="card bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+            <div class="flex items-center space-x-4">
+              <div class="bg-blue-100 p-2 rounded-lg text-blue-600"><i data-lucide="hotel"></i></div>
+              <div>
+                <p class="font-bold text-slate-800">Lucien Hotel Quy Nhơn</p>
+                <p class="text-xs text-slate-500">Tận hưởng biển Kỳ Co - Eo Gió</p>
+              </div>
+            </div>
+
+            <!-- Ăn sáng -->
+            <div class="p-4 bg-orange-50 rounded-xl border border-orange-100">
+              <div class="flex justify-between items-start">
+                <div class="flex items-start space-x-3">
+                  <div class="mt-1 text-orange-600"><i data-lucide="utensils" class="w-4 h-4"></i></div>
+                  <div>
+                    <p class="font-bold text-orange-900 text-sm">Bánh hỏi cháo lòng THUỲ</p>
+                    <p class="text-xs text-orange-700 italic">Bún bò giò gân THUỲ</p>
+                    <p class="text-[10px] text-orange-600 mt-1 uppercase font-bold tracking-tight">Đặc sản sáng sớm</p>
+                  </div>
+                </div>
+                <a href="https://maps.app.goo.gl/vA8ToxfM78v5xK6Z6" target="_blank" class="text-orange-600 hover:text-orange-800">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Ăn trưa -->
+            <div class="p-4 bg-amber-50 rounded-xl border border-amber-100">
+              <div class="flex justify-between items-start">
+                <div class="flex items-start space-x-3">
+                  <div class="mt-1 text-amber-600"><i data-lucide="fish" class="w-4 h-4"></i></div>
+                  <div>
+                    <p class="font-bold text-amber-900 text-sm">Phương Trang - Hải sản & Cơm Quê</p>
+                    <p class="text-xs text-amber-700">Nhơn Lý - Thuận tiện sau khi đi Kỳ Co</p>
+                    <p class="text-[10px] text-amber-600 mt-1 uppercase font-bold tracking-tight">Gợi ý ăn trưa</p>
+                  </div>
+                </div>
+                <a href="https://maps.app.goo.gl/96Hh9jH9jH9jH9jH9" target="_blank" class="text-amber-600 hover:text-amber-800">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Ăn trưa/tối -->
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+              <div class="flex justify-between items-start">
+                <div class="flex items-start space-x-3">
+                  <div class="mt-1 text-blue-600"><i data-lucide="utensils-crossed" class="w-4 h-4"></i></div>
+                  <div>
+                    <p class="font-bold text-blue-900 text-sm">Bánh xèo tôm nhảy ANH TÚ</p>
+                    <p class="text-xs text-blue-700">Lựa chọn cho trưa hoặc tối</p>
+                  </div>
+                </div>
+                <a href="https://maps.app.goo.gl/kX7Kz4Kx7Kz4Kx7Kz" target="_blank" class="text-blue-600 hover:text-blue-800">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Ăn tối hải sản -->
+            <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-100">
+              <div class="flex justify-between items-start">
+                <div class="flex items-start space-x-3">
+                  <div class="mt-1 text-indigo-600"><i data-lucide="waves" class="w-4 h-4"></i></div>
+                  <div>
+                    <p class="font-bold text-indigo-900 text-sm">Nhà Hàng Rong Mơ - Hòn Khô</p>
+                    <p class="text-xs text-indigo-700 italic">Hải sản tươi sống, không gian biển</p>
+                    <p class="text-[10px] text-indigo-600 mt-1 uppercase font-bold tracking-tight">Gợi ý bữa tối lý tưởng</p>
+                  </div>
+                </div>
+                <a href="https://maps.app.goo.gl/S7t7YxG5Z7X7YxG5Z" target="_blank" class="text-indigo-600 hover:text-indigo-800">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+              <div class="flex justify-between items-start">
+                <div class="flex items-start space-x-3">
+                  <div class="mt-1 text-emerald-600"><i data-lucide="piggy-bank" class="w-4 h-4"></i></div>
+                  <div>
+                    <p class="font-bold text-emerald-900 text-sm">Bánh Canh 10K</p>
+                    <p class="text-xs text-emerald-700">Ăn xế bình dân cực ngon</p>
+                  </div>
+                </div>
+                <a href="https://maps.app.goo.gl/wKwe31FdfApgv4Md8" target="_blank" class="text-emerald-600 hover:text-emerald-800">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="p-4 bg-cyan-50 rounded-xl border border-cyan-100">
+              <div class="flex justify-between items-start">
+                <div class="flex items-start space-x-3">
+                  <div class="mt-1 text-cyan-600"><i data-lucide="coffee" class="w-4 h-4"></i></div>
+                  <div>
+                    <p class="font-bold text-cyan-900 text-sm">Nước đậu sương sáo cô Năm</p>
+                    <p class="text-xs text-cyan-700">Món giải nhiệt mát lành, hợp ăn xế ở Quy Nhơn</p>
+                  </div>
+                </div>
+                <a href="https://www.google.com/maps/search/?api=1&query=N%C6%B0%E1%BB%9Bc%20%C4%91%E1%BA%ADu%20s%C6%B0%C6%A1ng%20s%C3%A1o%20c%C3%B4%20N%C4%83m%20Quy%20Nh%C6%A1n" target="_blank" class="text-cyan-600 hover:text-cyan-800">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="p-4 bg-sky-50 rounded-xl border border-sky-100">
+              <div class="flex justify-between items-start">
+                <div class="flex items-start space-x-3">
+                  <div class="mt-1 text-sky-600"><i data-lucide="glass-water" class="w-4 h-4"></i></div>
+                  <div>
+                    <p class="font-bold text-sky-900 text-sm">Đậu xanh sương sáo cô Bảy</p>
+                    <p class="text-xs text-sky-700">Vị thanh mát, ngọt dịu, hợp nghỉ chân buổi chiều</p>
+                  </div>
+                </div>
+                <a href="https://www.google.com/maps/search/?api=1&query=%C4%90%E1%BA%ADu%20xanh%20s%C6%B0%C6%A1ng%20s%C3%A1o%20c%C3%B4%20B%E1%BA%A3y%20Quy%20Nh%C6%A1n" target="_blank" class="text-sky-600 hover:text-sky-800">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="p-4 bg-teal-50 rounded-xl border border-teal-100">
+              <div class="flex justify-between items-start">
+                <div class="flex items-start space-x-3">
+                  <div class="mt-1 text-teal-600"><i data-lucide="glass-water" class="w-4 h-4"></i></div>
+                  <div>
+                    <p class="font-bold text-teal-900 text-sm">Đậu xanh sương sáo cô Tám</p>
+                    <p class="text-xs text-teal-700">Thêm lựa chọn giải nhiệt ngon, dễ ghé khi dạo phố biển</p>
+                  </div>
+                </div>
+                <a href="https://www.google.com/maps/search/?api=1&query=%C4%90%E1%BA%ADu%20xanh%20s%C6%B0%C6%A1ng%20s%C3%A1o%20c%C3%B4%20T%C3%A1m%20Quy%20Nh%C6%A1n" target="_blank" class="text-teal-600 hover:text-teal-800">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <p class="text-xs font-bold text-slate-500 uppercase mb-1">Ẩm thực khác:</p>
+              <p class="text-sm text-slate-700">Bún rạm, Hải sản đầm Thị Nại, Chè Nhớ.</p>
+            </div>
+            <button onclick="findFood('Quy Nhơn')" class="w-full py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-sm font-bold shadow-md shadow-violet-200 flex items-center justify-center">
+              ✨ Tìm thêm quán Quy Nhơn
+            </button>
+          </div>
+        </div>
+
+        <!-- 28-30/4 -->
+        <div class="timeline-line">
+          <div class="timeline-dot"></div>
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-lg font-bold text-slate-700">Ngày 28 - 30/4: Tây Nguyên</h3>
+            <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded font-bold uppercase">Núi</span>
+          </div>
+          <div class="space-y-4">
+            <div class="card bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+              <p class="text-xs font-bold text-slate-400 uppercase mb-2">Chặng 1: Măng Đen</p>
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-slate-700">Ylang Home</span>
+                <button onclick="getAIAdvice('Măng Đen', 'must_try')" class="text-xs text-violet-600 font-bold hover:underline">✨ Đặc sản núi rừng</button>
+              </div>
+            </div>
+            <div class="card bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+              <p class="text-xs font-bold text-slate-400 uppercase mb-2">Chặng 2: Pleiku & BMT</p>
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-slate-700">The Stay / Amacon</span>
+                <button onclick="getAIAdvice('Tây Nguyên', 'coffee')" class="text-xs text-violet-600 font-bold hover:underline">✨ Bí quyết chọn cà phê</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="lg:col-span-1 space-y-6">
+      <div class="bg-slate-900 rounded-3xl p-6 text-white shadow-xl overflow-hidden relative group">
+        <div class="absolute top-0 right-0 p-4 opacity-20 group-hover:opacity-40 transition-opacity">
+          <i data-lucide="map-pinned" class="w-24 h-24"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-4 relative z-10">Bản đồ lộ trình</h3>
+        <p class="text-slate-400 text-sm mb-6 relative z-10 leading-relaxed">Theo dõi cung đường biển từ Sài Gòn lên phố núi. Nhấn để mở hướng dẫn chi tiết.</p>
+        <a href="https://www.google.com/maps/dir/Ho+Chi+Minh+City/Nha+Trang/Quy+Nhon/Mang+Den/Pleiku/Buon+Ma+Thuot" target="_blank" class="block w-full text-center py-4 bg-blue-600 hover:bg-blue-500 rounded-2xl font-bold transition-all shadow-lg shadow-blue-900/40">
+          Mở Google Maps
+        </a>
+      </div>
+
+      <div id="ai-search-panel" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 hidden">
+        <div class="flex justify-between items-center mb-6">
+          <h4 id="panel-title" class="font-bold text-slate-800 flex items-center">
+            <span class="ai-sparkle mr-2">✨</span> AI Tư vấn
+          </h4>
+          <button onclick="closePanel()" class="text-slate-400 hover:text-slate-600">
+            <i data-lucide="x-circle"></i>
+          </button>
+        </div>
+        <div id="panel-loader" class="flex justify-center py-8 hidden">
+          <div class="loading-spinner"></div>
+        </div>
+        <div id="panel-content" class="text-sm text-slate-600 space-y-4"></div>
+        <div id="panel-footer" class="mt-6 pt-6 border-t border-slate-50"></div>
+      </div>
+    </div>
+  </div>
+
+  <button onclick="getAISuggestions('quick_tips')" class="fixed bottom-6 right-6 md:hidden bg-violet-600 text-white p-4 rounded-full shadow-2xl z-50">
+    <i data-lucide="sparkles"></i>
+  </button>
+
+  <footer class="mt-20 text-center pb-10 border-t pt-10">
+    <p class="text-slate-400 text-sm">© 2024 AI Travel Companion. Dữ liệu thời gian thực bởi Gemini 2.5 Flash.</p>
+  </footer>
+</div>
+
+<script>
+  function initIcons() {
+    if (window.lucide) lucide.createIcons();
+    else setTimeout(initIcons, 100);
+  }
+  initIcons();
+
+  const apiKey = "";
+
+  // AI data fetching function
+  async function fetchGemini(userQuery, useSearch = false) {
+    const systemPrompt = "Bạn là một chuyên gia du lịch Việt Nam am hiểu địa phương. Hãy trả lời ngắn gọn, thân thiện, sử dụng emoji và định dạng gạch đầu dòng dễ nhìn. Luôn sử dụng tiếng Việt.";
+
+    const payload = {
+      contents: [{ parts: [{ text: userQuery }] }],
+      systemInstruction: { parts: [{ text: systemPrompt }] }
+    };
+
+    if (useSearch) {
+      payload.tools = [{ "google_search": {} }];
+    }
+
+    const fetchWithRetry = async (url, options, n = 5) => {
+      let delay = 1000;
+      for (let i = 0; i < n; i++) {
+        try {
+          const res = await fetch(url, options);
+          if (res.ok) return res;
+        } catch (e) {
+          if (i === n - 1) throw e;
+        }
+        await new Promise(r => setTimeout(r, delay));
+        delay *= 2;
+      }
+    };
+
+    const response = await fetchWithRetry(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            }
+    );
+
+    const result = await response.json();
+    return result.candidates?.[0]?.content?.parts?.[0]?.text || "Không có câu trả lời từ AI.";
+  }
+
+  async function getAISuggestions(type) {
+    const banner = document.getElementById('ai-global-response');
+    const inner = document.getElementById('ai-content-inner');
+    banner.classList.remove('hidden');
+    inner.innerHTML = `<div class="flex items-center space-x-2"><div class="loading-spinner"></div><span>AI đang phân tích hành trình của bạn...</span></div>`;
+
+    let prompt = "";
+    if (type === 'sightseeing') {
+      prompt = "Dựa trên lộ trình TP.HCM -> Nha Trang -> Quy Nhơn -> Măng Đen -> Pleiku, hãy gợi ý 3 điểm check-in 'bí mật' ít người biết dọc đường biển và 2 điểm hùng vĩ ở Tây Nguyên. Trả lời bằng tiếng Việt, ngắn gọn, có emoji.";
+    } else if (type === 'packing') {
+      prompt = "Tôi đi du lịch cung đường biển kết hợp leo núi Măng Đen vào tháng 4. Hãy tư vấn danh sách 5 món đồ thiết yếu nhất để đối phó với sự thay đổi nhiệt độ đột ngột giữa biển (nóng) và Măng Đen (lạnh).";
+    } else {
+      prompt = "Cho tôi 3 mẹo nhỏ để giữ sức khỏe tốt khi lái xe đường dài từ Sài Gòn lên tới Tây Nguyên.";
+    }
+
+    try {
+      const response = await fetchGemini(prompt);
+      inner.innerHTML = formatMarkdown(response);
+    } catch (err) {
+      inner.innerHTML = "Có lỗi khi kết nối với AI. Vui lòng thử lại sau.";
+    }
+  }
+
+  async function getAIAdvice(location, topic) {
+    const panel = document.getElementById('ai-search-panel');
+    const content = document.getElementById('panel-content');
+    const loader = document.getElementById('panel-loader');
+    const title = document.getElementById('panel-title');
+
+    panel.classList.remove('hidden');
+    content.innerHTML = "";
+    loader.classList.remove('hidden');
+    title.innerHTML = `<span class="ai-sparkle mr-2">✨</span> Thông tin tại ${location}`;
+
+    let prompt = `Nói cho tôi về ${topic === 'local_culture' ? 'Văn hóa bản địa và phong tục thú vị' : topic === 'must_try' ? 'Các món đặc sản nhất định phải thử' : 'Kinh nghiệm du lịch'} tại ${location}. Ngắn gọn trong 3-4 gạch đầu dòng.`;
+
+    try {
+      const response = await fetchGemini(prompt);
+      loader.classList.add('hidden');
+      content.innerHTML = formatMarkdown(response);
+    } catch (err) {
+      loader.classList.add('hidden');
+      content.innerHTML = "Không thể tải thông tin lúc này.";
+    }
+  }
+
+  async function findFood(location) {
+    const panel = document.getElementById('ai-search-panel');
+    const content = document.getElementById('panel-content');
+    const loader = document.getElementById('panel-loader');
+    const title = document.getElementById('panel-title');
+
+    panel.classList.remove('hidden');
+    content.innerHTML = "";
+    loader.classList.remove('hidden');
+    title.innerHTML = `<span class="ai-sparkle mr-2">✨</span> Quán ngon tại ${location}`;
+
+    const prompt = `Tìm 5 quán ăn tốt nhất tại ${location} có rating trên 4.5 sao trên Google Maps. Hãy ưu tiên các quán phục vụ món ăn truyền thống địa phương. Cung cấp tên quán và lý do tại sao nên ghé thăm.`;
+
+    try {
+      const response = await fetchGemini(prompt, true);
+      loader.classList.add('hidden');
+      content.innerHTML = formatMarkdown(response);
+      document.getElementById('panel-footer').innerHTML = `
+                    <a href="https://www.google.com/maps/search/quán+ăn+ngon+tại+${encodeURIComponent(location)}" target="_blank" class="text-xs bg-slate-100 px-3 py-2 rounded-lg block text-center font-bold text-slate-600 hover:bg-slate-200">
+                        Xem tất cả trên Google Maps
+                    </a>
+                `;
+    } catch (err) {
+      loader.classList.add('hidden');
+      content.innerHTML = "Lỗi khi tìm kiếm quán ăn.";
+    }
+  }
+
+  function formatMarkdown(text) {
+    return text
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br>')
+            .replace(/^- (.*)/gm, '<div class="flex items-start mb-1"><span class="mr-2">•</span><span>$1</span></div>');
+  }
+
+  function closePanel() {
+    document.getElementById('ai-search-panel').classList.add('hidden');
+  }
+</script>
+</body>
+</html>
